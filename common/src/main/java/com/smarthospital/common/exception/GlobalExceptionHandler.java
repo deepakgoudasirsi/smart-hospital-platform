@@ -1,8 +1,6 @@
-package com.smarthospital.auth.config;
+package com.smarthospital.common.exception;
 
 import com.smarthospital.common.dto.ApiResponse;
-import com.smarthospital.common.exception.BusinessException;
-import com.smarthospital.common.exception.ResourceNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -32,5 +30,11 @@ public class GlobalExceptionHandler {
                 .findFirst()
                 .orElse("Validation failed");
         return ApiResponse.error(message);
+    }
+
+    @ExceptionHandler(Exception.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public ApiResponse<Void> handleGeneric(Exception ex) {
+        return ApiResponse.error("Internal server error: " + ex.getMessage());
     }
 }

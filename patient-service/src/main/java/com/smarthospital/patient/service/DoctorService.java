@@ -40,4 +40,20 @@ public class DoctorService {
         doctor.setAvailable(available);
         return doctorRepository.save(doctor);
     }
+
+    @Transactional
+    public Doctor update(Long id, Doctor updated) {
+        Doctor doctor = getById(id);
+        doctor.setFirstName(updated.getFirstName());
+        doctor.setLastName(updated.getLastName());
+        doctor.setEmail(updated.getEmail());
+        doctor.setPhone(updated.getPhone());
+        doctor.setLicenseNumber(updated.getLicenseNumber());
+        if (updated.getSpecializations() != null) {
+            doctor.setSpecializations(updated.getSpecializations());
+        }
+        doctor.setDepartment(updated.getDepartment());
+        doctor.setConsultationFee(updated.getConsultationFee());
+        return doctorRepository.save(doctor);
+    }
 }

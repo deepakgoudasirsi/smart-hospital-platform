@@ -8,8 +8,15 @@ spring:
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/appointment_db
     username: ${DB_USER:hospital}
     password: ${DB_PASSWORD:hospital123}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
   jpa:
     hibernate:
       ddl-auto: update
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+
+patient:
+  service:
+    url: ${PATIENT_SERVICE_URL:http://localhost:8082}

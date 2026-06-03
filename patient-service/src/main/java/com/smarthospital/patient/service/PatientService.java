@@ -96,6 +96,32 @@ public class PatientService {
         return insuranceRepository.findByPatientId(patientId);
     }
 
+    @Transactional
+    public Insurance updateInsurance(Long patientId, Long insuranceId, Insurance updated) {
+        getById(patientId);
+        Insurance insurance = insuranceRepository.findById(insuranceId)
+                .orElseThrow(() -> new ResourceNotFoundException("Insurance not found: " + insuranceId));
+        insurance.setProviderName(updated.getProviderName());
+        insurance.setPolicyNumber(updated.getPolicyNumber());
+        insurance.setGroupNumber(updated.getGroupNumber());
+        insurance.setValidFrom(updated.getValidFrom());
+        insurance.setValidTo(updated.getValidTo());
+        insurance.setCoveragePercent(updated.getCoveragePercent());
+        return insuranceRepository.save(insurance);
+    }
+
+    @Transactional
+    public void deleteInsurance(Long patientId, Long insuranceId) {
+        getById(patientId);
+        Insurance insurance = insuranceRepository.findById(insuranceId)
+                .orElseThrow(() -> new ResourceNotFoundException("Insurance not found: " + insuranceId));
+        insuranceRepository.delete(insurance);
+    }
+
+    public Patient getContactInfo(Long patientId) {
+        return getById(patientId);
+    }
+
     private void mapRequest(Patient patient, PatientRequest request) {
         patient.setUserId(request.userId());
         patient.setFirstName(request.firstName());

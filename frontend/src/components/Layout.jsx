@@ -5,6 +5,8 @@ const nav = [
   { to: '/patients', label: 'Patients' },
   { to: '/appointments', label: 'Appointments' },
   { to: '/pharmacy', label: 'Pharmacy' },
+  { to: '/doctors', label: 'Doctors' },
+  { to: '/billing', label: 'Billing' },
 ];
 
 export default function Layout() {

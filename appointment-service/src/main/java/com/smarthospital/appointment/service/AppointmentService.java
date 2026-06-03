@@ -1,5 +1,6 @@
 package com.smarthospital.appointment.service;
 
+import com.smarthospital.appointment.client.PatientServiceClient;
 import com.smarthospital.appointment.dto.AppointmentRequest;
 import com.smarthospital.appointment.entity.Appointment;
 import com.smarthospital.appointment.entity.WaitingListEntry;
@@ -33,16 +34,19 @@ public class AppointmentService {
     private final WaitingListRepository waitingListRepository;
     private final SchedulingStrategyFactory strategyFactory;
     private final KafkaTemplate<String, Object> kafkaTemplate;
+    private final PatientServiceClient patientServiceClient;
 
     public AppointmentService(
             AppointmentRepository appointmentRepository,
             WaitingListRepository waitingListRepository,
             SchedulingStrategyFactory strategyFactory,
-            KafkaTemplate<String, Object> kafkaTemplate) {
+            KafkaTemplate<String, Object> kafkaTemplate,
+            PatientServiceClient patientServiceClient) {
         this.appointmentRepository = appointmentRepository;
         this.waitingListRepository = waitingListRepository;
         this.strategyFactory = strategyFactory;
         this.kafkaTemplate = kafkaTemplate;
+        this.patientServiceClient = patientServiceClient;
     }
 
     @Transactional
@@ -54,6 +58,10 @@ public class AppointmentService {
         LocalDateTime end = request.scheduledAt().plusHours(2);
         List<Appointment> existing = appointmentRepository.findDoctorSchedule(
                 request.doctorId(), start, end);
+
+        if (!patientServiceClient.isWithinDoctorSchedule(request.doctorId(), request.scheduledAt().toString())) {
+            throw new BusinessException("Selected time is outside doctor's scheduled availability");
+        }
 
         var strategy = strategyFactory.getStrategy(type);
         if (!strategy.isSlotAvailable(request.doctorId(), request.scheduledAt(), duration, existing)) {
@@ -137,11 +145,7 @@ public class AppointmentService {
         appointment.setFollowUpDate(followUp);
         appointment = appointmentRepository.save(appointment);
 
-        kafkaTemplate.send(EVENTS_TOPIC, Map.of(
-                "event", EventTypes.PRESCRIPTION_ISSUED,
-                "appointmentId", id,
-                "patientId", appointment.getPatientId()
-        ));
+        publishEvent(EventTypes.PRESCRIPTION_ISSUED, appointment);
         return appointment;
     }
 
@@ -151,6 +155,11 @@ public class AppointmentService {
 
     public List<Appointment> getByDoctor(Long doctorId) {
         return appointmentRepository.findByDoctorId(doctorId);
+    }
+
+    public List<Appointment> getConsultationHistory(Long doctorId) {
+        return appointmentRepository.findByDoctorIdAndStatusOrderByScheduledAtDesc(
+                doctorId, AppointmentStatus.COMPLETED);
     }
 
     @Scheduled(cron = "0 0 8 * * *")
@@ -197,13 +206,16 @@ public class AppointmentService {
     private void cancelSlotValidation(Appointment appointment) { /* slot freed on cancel */ }
 
     private void publishEvent(String eventType, Appointment appointment) {
+        Map<String, String> contact = patientServiceClient.getPatientContact(appointment.getPatientId());
         kafkaTemplate.send(EVENTS_TOPIC, Map.of(
                 "event", eventType,
                 "appointmentId", appointment.getId(),
                 "patientId", appointment.getPatientId(),
                 "doctorId", appointment.getDoctorId(),
                 "scheduledAt", appointment.getScheduledAt().toString(),
-                "type", appointment.getType().name()
+                "type", appointment.getType().name(),
+                "patientEmail", contact.getOrDefault("email", ""),
+                "patientPhone", contact.getOrDefault("phone", "")
         ));
     }
 }

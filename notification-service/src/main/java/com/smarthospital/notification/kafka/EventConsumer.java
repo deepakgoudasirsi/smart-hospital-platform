@@ -23,18 +23,25 @@ public class EventConsumer {
         String eventType = String.valueOf(event.get("event"));
         log.info("Received appointment event: {}", eventType);
 
-        if ("appointment.booked".equals(eventType) || "appointment.reminder".equals(eventType)) {
-            dispatcher.sendAppointmentReminder(
-                    "patient@example.com",
-                    "+10000000000",
-                    "Appointment #" + event.get("appointmentId") + " at " + event.get("scheduledAt"));
+        String email = stringVal(event.get("patientEmail"));
+        String phone = stringVal(event.get("patientPhone"));
+        String details = "Appointment #" + event.get("appointmentId") + " at " + event.get("scheduledAt");
+
+        if ("appointment.booked".equals(eventType)) {
+            dispatcher.sendAppointmentReminder(email, phone, details);
+        } else if ("appointment.reminder".equals(eventType)) {
+            dispatcher.sendAppointmentReminder(email, phone, "REMINDER: " + details);
+        } else if ("waitinglist.slot.available".equals(eventType)) {
+            dispatcher.dispatch("SMS", phone, "Slot Available",
+                    "A slot opened with doctor " + event.get("doctorId") + ". Book now.");
         }
     }
 
     @KafkaListener(topics = "hospital.billing.events", groupId = "notification-service")
     public void onBillingEvent(Map<String, Object> event) {
         if ("payment.completed".equals(String.valueOf(event.get("event")))) {
-            dispatcher.dispatch("EMAIL", "patient@example.com",
+            String email = stringVal(event.get("patientEmail"));
+            dispatcher.dispatch("EMAIL", email,
                     "Payment Confirmation",
                     "Payment received for invoice " + event.get("invoiceId"));
         }
@@ -47,5 +54,9 @@ public class EventConsumer {
                     "Low Stock Alert",
                     "Medicine " + event.get("name") + " (SKU: " + event.get("sku") + ") is low.");
         }
+    }
+
+    private String stringVal(Object value) {
+        return value != null ? value.toString() : "";
     }
 }

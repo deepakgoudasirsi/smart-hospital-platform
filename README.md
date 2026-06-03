@@ -55,11 +55,34 @@ flowchart TB
 
 ## Design Patterns Used
 
-- **Singleton** – Spring bean lifecycle for services
-- **Factory** – `SchedulingStrategyFactory`, notification channels
+- **Singleton** – `HospitalConfigHolder` (enum singleton) + Spring beans
+- **Factory** – `SchedulingStrategyFactory`, `NotificationChannelFactory`
 - **Strategy** – In-person vs telemedicine scheduling, Email/SMS channels
 - **Observer** – `StockObserver` for low-stock Kafka alerts
 - **Builder** – `InvoiceBuilder` for invoice creation
+
+## Requirements Coverage
+
+| Module | Endpoints / Features |
+|--------|----------------------|
+| **Patient** | Register, profile, medical history, insurance CRUD, contact lookup |
+| **Staff** | `POST/GET/PUT /api/staff` |
+| **Doctor** | CRUD, availability, specializations, schedule slots, consultation history |
+| **Appointments** | Book, cancel, reschedule, waiting list |
+| **Telemedicine** | Virtual visit records, meeting URL, prescription, follow-up |
+| **Billing** | Invoices (builder), payments, refunds |
+| **Pharmacy** | Inventory, prescription validate/dispense, stock alerts |
+| **Notifications** | Email/SMS channels, Kafka-driven appointment & payment alerts |
+| **Analytics** | Dashboard, daily appointments, revenue, doctor utilization, CSV export |
+
+| Technology | Implementation |
+|------------|----------------|
+| Spring AOP | `AuditLoggingAspect` on all REST controllers |
+| Serialization | `ReportSnapshot` + `SnapshotFileService` |
+| File handling | `CsvExportService`, analytics CSV export |
+| Multithreading | `ExecutorService`, `CompletableFuture` in appointment & analytics |
+| Redis / Kafka | Caching, event-driven messaging |
+| HikariCP | All PostgreSQL services |
 
 ## Tech Stack
 

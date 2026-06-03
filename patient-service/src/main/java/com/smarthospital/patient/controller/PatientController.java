@@ -10,6 +10,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/patients")
@@ -66,5 +67,28 @@ public class PatientController {
     @GetMapping("/{id}/insurance")
     public ApiResponse<List<Insurance>> getInsurance(@PathVariable Long id) {
         return ApiResponse.ok(patientService.getInsurance(id));
+    }
+
+    @PutMapping("/{patientId}/insurance/{insuranceId}")
+    public ApiResponse<Insurance> updateInsurance(
+            @PathVariable Long patientId,
+            @PathVariable Long insuranceId,
+            @RequestBody Insurance insurance) {
+        return ApiResponse.ok(patientService.updateInsurance(patientId, insuranceId, insurance));
+    }
+
+    @DeleteMapping("/{patientId}/insurance/{insuranceId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteInsurance(@PathVariable Long patientId, @PathVariable Long insuranceId) {
+        patientService.deleteInsurance(patientId, insuranceId);
+    }
+
+    @GetMapping("/{id}/contact")
+    public ApiResponse<Map<String, String>> getContact(@PathVariable Long id) {
+        Patient p = patientService.getContactInfo(id);
+        return ApiResponse.ok(Map.of(
+                "email", p.getEmail() != null ? p.getEmail() : "",
+                "phone", p.getPhone() != null ? p.getPhone() : ""
+        ));
     }
 }

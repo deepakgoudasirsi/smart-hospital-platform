@@ -48,3 +48,20 @@ export const pharmacyApi = {
   inventory: () => api('/api/pharmacy/medicines'),
   lowStock: () => api('/api/pharmacy/medicines/low-stock'),
 };
+
+export const doctorsApi = {
+  listAvailable: () => api('/api/doctors/available'),
+  create: (data) => api('/api/doctors', { method: 'POST', body: JSON.stringify(data) }),
+  getSchedule: (id) => api(`/api/doctors/${id}/schedule`),
+};
+
+export const billingApi = {
+  createInvoice: (data) => api('/api/billing/invoices', { method: 'POST', body: JSON.stringify(data) }),
+  getByPatient: (patientId) => api(`/api/billing/invoices/patient/${patientId}`),
+  recordPayment: (invoiceId, data) =>
+    api(`/api/billing/invoices/${invoiceId}/payments`, { method: 'POST', body: JSON.stringify(data) }),
+};
+
+export const staffApi = {
+  list: () => api('/api/staff'),
+};

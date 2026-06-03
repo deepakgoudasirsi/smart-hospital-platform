@@ -18,11 +18,16 @@ public class AnalyticsEventConsumer {
 
     @KafkaListener(topics = "hospital.appointment.events", groupId = "analytics-service")
     public void onAppointment(Map<String, Object> event) {
+        String eventType = String.valueOf(event.get("event"));
         Long doctorId = event.get("doctorId") != null ? ((Number) event.get("doctorId")).longValue() : 0L;
         String type = String.valueOf(event.getOrDefault("type", "IN_PERSON"));
-        String status = event.get("event").toString().contains("cancelled") ? "CANCELLED" : "SCHEDULED";
-        if ("appointment.booked".equals(event.get("event"))) {
-            analyticsService.recordAppointment(type, doctorId, "SCHEDULED");
+
+        switch (eventType) {
+            case "appointment.booked" -> analyticsService.recordAppointment(type, doctorId, "SCHEDULED");
+            case "appointment.cancelled" -> analyticsService.recordAppointment(type, doctorId, "CANCELLED");
+            case "prescription.issued", "appointment.completed" ->
+                    analyticsService.recordAppointment(type, doctorId, "COMPLETED");
+            default -> { }
         }
     }
 
@@ -35,7 +40,8 @@ public class AnalyticsEventConsumer {
 
     @KafkaListener(topics = "hospital.billing.events", groupId = "analytics-service")
     public void onBilling(Map<String, Object> event) {
-        if ("payment.completed".equals(String.valueOf(event.get("event")))) {
+        String eventType = String.valueOf(event.get("event"));
+        if ("payment.completed".equals(eventType)) {
             Object amount = event.get("amount");
             if (amount != null) {
                 analyticsService.recordPayment(new BigDecimal(amount.toString()));
