@@ -1,0 +1,10 @@
+**/target/
+.git/
+.github/
+**/.git
+frontend/node_modules/
+*.iml
+.idea/
+.DS_Store
+exports/
+**/*.log

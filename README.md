@@ -225,6 +225,27 @@ curl -X POST http://localhost:8084/api/billing/invoices/1/payments \
 
 ```bash
 curl http://localhost:8087/api/analytics/dashboard
+curl http://localhost:8087/api/analytics/appointments/daily
+curl http://localhost:8087/api/analytics/revenue
+curl http://localhost:8087/api/analytics/doctors/utilization
+curl http://localhost:8087/api/analytics/export/csv -o dashboard.csv
+```
+
+### Staff & Doctor Schedule
+
+```bash
+curl http://localhost:8082/api/staff
+curl -X POST http://localhost:8082/api/doctors/1/schedule \
+  -H "Content-Type: application/json" \
+  -d '{"dayOfWeek":"MONDAY","startTime":"09:00","endTime":"17:00","slotDurationMinutes":30}'
+```
+
+### Telemedicine Virtual Record
+
+```bash
+curl -X POST http://localhost:8083/api/telemedicine/appointments/1/virtual-record \
+  -H "Content-Type: application/json" \
+  -d '{"sessionNotes":"Stable vitals","durationMinutes":25}'
 ```
 
 ## Kafka Topics

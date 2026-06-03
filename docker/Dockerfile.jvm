@@ -1,0 +1,25 @@
+# Multi-module Maven build — requires full reactor (parent pom lists all modules).
+FROM maven:3.9-eclipse-temurin-17 AS build
+ARG MAVEN_MODULE
+WORKDIR /app
+
+COPY pom.xml .
+COPY common common
+COPY api-gateway api-gateway
+COPY auth-service auth-service
+COPY patient-service patient-service
+COPY appointment-service appointment-service
+COPY billing-service billing-service
+COPY pharmacy-service pharmacy-service
+COPY notification-service notification-service
+COPY analytics-service analytics-service
+
+RUN mvn -pl "${MAVEN_MODULE}" -am package -DskipTests -B
+
+FROM eclipse-temurin:17-jre-alpine
+ARG MAVEN_MODULE
+ARG SERVICE_PORT=8080
+WORKDIR /app
+COPY --from=build /app/${MAVEN_MODULE}/target/*.jar app.jar
+EXPOSE ${SERVICE_PORT}
+ENTRYPOINT ["java", "-jar", "app.jar"]
