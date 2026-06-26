@@ -1,6 +1,11 @@
 # Smart Hospital Management & Telemedicine Platform
 
+[![CI](https://github.com/deepakgoudasirsi/smart-hospital-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/deepakgoudasirsi/smart-hospital-platform/actions/workflows/ci.yml)
+
 Enterprise-grade healthcare platform with **microservices architecture**, centralizing patient management, appointments, telemedicine, EHR, billing, pharmacy, notifications, and analytics.
+
+**Repository:** https://github.com/deepakgoudasirsi/smart-hospital-platform  
+**Project report:** [PROJECT_REPORT.md](PROJECT_REPORT.md) (dataset, tools, EDA, results, future work)
 
 ## Architecture
 
@@ -262,6 +267,7 @@ curl -X POST http://localhost:8083/api/telemedicine/appointments/1/virtual-recor
 
 ```
 smart-hospital-platform/
+├── PROJECT_REPORT.md       # Dataset, tools, EDA, results, future directions
 ├── common/                 # Shared DTOs, enums, events
 ├── api-gateway/            # Spring Cloud Gateway + JWT filter
 ├── frontend/               # React + Vite dashboard
